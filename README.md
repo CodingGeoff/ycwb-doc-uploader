@@ -29,7 +29,7 @@
 
 ### 方式二：GitHub Pages（在线访问）
 
-推送本仓库后，在 **Settings → Pages** 选择 `Deploy from a branch` → 分支 `main`、目录 `/pages`，或将 `pages/index.html` 作为站点根目录。部署完成后访问：
+推送本仓库后，在 **Settings → Pages** 选择 `Deploy from a branch` → 分支 `main`、目录 `/docs`（已预配置）。部署完成后访问：
 
 ```
 https://codinggeoff.github.io/ycwb-doc-uploader/
@@ -53,7 +53,7 @@ python3 -m http.server 8080
 .
 ├── index.html          # 主应用（单文件，无 Token，可直接部署或本地打开）
 ├── index_local.html    # 本地专用版（已内嵌 Token，被 .gitignore 排除，不会推送）
-├── pages/
+├── docs/
 │   └── index.html      # GitHub Pages 站点版本（默认目标文件夹为 raw (source text)）
 ├── .gitignore
 └── README.md
@@ -98,7 +98,7 @@ python3 -m http.server 8080
 
 ## 开发
 
-无构建步骤、无依赖。直接编辑 `index.html` 后刷新即可。发布 Pages 版本时同步覆盖 `pages/index.html`。
+无构建步骤、无依赖。直接编辑 `index.html` 后刷新即可。发布 Pages 版本时同步覆盖 `docs/index.html`。
 
 ## License
 
