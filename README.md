@@ -85,7 +85,7 @@ python3 -m http.server 8080
 `CodingGeoff/ycwb-word-formatter` 目前是**私有仓库**。文件上传会成功，但生成的
 `https://raw.githubusercontent.com/...` 链接**只有该仓库的协作者（登录 GitHub 后）才能打开**，其他人访问会返回 404。
 
-如果需要**公开分享**链接，请任选其一：
+应用会优先使用 GitHub 返回的带临时令牌的链接（`?token=…`），对仓库所有者立即可打开、可随时点「刷新链接」重新获取；令牌过期后链接失效。若需长期稳定分享，请任选其一：
 
 1. 将该仓库改为 Public（Settings → General → Danger Zone → Change visibility）；
 2. 在本应用中把「仓库名」改成一个公开仓库，文件会传到那里。

@@ -486,9 +486,14 @@
           if (r.ok) {
             onProgress(100);
             var encPath = path.split('/').map(encodeURIComponent).join('/');
+            var plainUrl = 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + encodeURIComponent(cfg.branch) + '/' + encPath;
+            var dl = r.data && r.data.content && r.data.content.download_url;
             return {
               path: path,
-              url: 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + encodeURIComponent(cfg.branch) + '/' + encPath,
+              // 私有仓库时 GitHub 返回带临时 token 的 download_url：所有者立即能打开；
+              // 公开仓库时两者相同；临时 token 过期后可点「刷新链接」重新获取
+              url: dl || plainUrl,
+              plainUrl: plainUrl,
               html: 'https://github.com/' + cfg.owner + '/' + cfg.repo + '/blob/' + encodeURIComponent(cfg.branch) + '/' + encPath,
               commit: r.data && r.data.commit ? r.data.commit.sha : ''
             };
@@ -572,6 +577,26 @@
         '<div class="fsub" style="color:var(--err)">' + esc(it.msg) + '</div></div>';
     }
     body.insertBefore(row, body.firstChild);
+    var rbtn = row.querySelector('[data-refresh]');
+    if (rbtn) {
+      rbtn.addEventListener('click', function () {
+        var importPath = rbtn.getAttribute('data-refresh');
+        var furl = apiUrl('/contents/' + importPath.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(cfg.branch));
+        rbtn.disabled = true; rbtn.textContent = '刷新中…';
+        ghFetch(furl, { headers: headers() }).then(function (r) {
+          rbtn.disabled = false; rbtn.textContent = '刷新链接';
+          if (r.ok && r.data && r.data.download_url) {
+            var inp = row.querySelector('.linkbox input');
+            var oldUrl = inp.value;
+            inp.value = r.data.download_url;
+            row.querySelector('[data-copy]').setAttribute('data-copy', r.data.download_url);
+            toast('链接已刷新');
+          } else {
+            toast('刷新失败：' + friendlyError(r));
+          }
+        });
+      });
+    }
     var btn = row.querySelector('[data-copy]');
     if (btn) {
       btn.addEventListener('click', function () {
